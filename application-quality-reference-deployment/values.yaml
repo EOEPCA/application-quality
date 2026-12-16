@@ -31,7 +31,7 @@ application-quality:
   api:
     image:
       repository: eoepca/eoepca-appquality-backend
-      tag: 2.1.0
+      tag: 2.1.1
 
   # Application Quality frontend
   web:
