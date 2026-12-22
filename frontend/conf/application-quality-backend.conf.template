@@ -8,6 +8,8 @@ server {
     location / {
         root   /usr/share/nginx/html;
         index  index.html index.htm;
+        # SPA fallback: serve index.html for unknown paths so the Vue router can resolve them on refresh
+        try_files $uri $uri/ /index.html;
     }
 
     #error_page  404              /404.html;
