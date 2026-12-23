@@ -22,7 +22,7 @@ export const usePipelineStore = defineStore('pipeline', {
 
   actions: {
     async fetchPipelines() {
-      this.loading = true;
+      this.loadingPipelines = true;
       this.error = null;
       try {
         this.pipelines = await pipelineService.getPipelines();
@@ -103,7 +103,7 @@ export const usePipelineStore = defineStore('pipeline', {
         this.executionTimes = data.results;
         // console.log('Executions:', this.executions);
       } catch (error) {
-        const msg_prefix = 'Error fetching pipeline execution times: ';
+        const msg_prefix = 'Error fetching pipeline executions: ';
         if (error.response?.data?.detail) {
           console.error(msg_prefix, error, error.response.data.detail);
           this.error = msg_prefix + error.response.data.detail;
