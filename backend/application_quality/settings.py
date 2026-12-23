@@ -262,6 +262,8 @@ if IS_OIDC_ENABLED:
     OIDC_PREFERRED_USERNAME_CLAIM_FIELD = os.getenv("OIDC_PREFERRED_USERNAME_CLAIM_FIELD")
     OIDC_RP_SIGN_ALGO = os.getenv("OIDC_RP_SIGN_ALGO")
     OIDC_OP_JWKS_ENDPOINT = os.getenv("OIDC_OP_JWKS_ENDPOINT")
+    # Set to "false" to accept invalid TLS certificates from the OIDC Provider (debugging only!)
+    OIDC_VERIFY_SSL = os.getenv("OIDC_VERIFY_SSL", "true").lower() != "false"
     ALLOW_LOGOUT_GET_METHOD = True
 
     AUTHENTICATION_BACKENDS = [

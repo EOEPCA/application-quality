@@ -119,8 +119,10 @@ oidc:
   clientSecret: ""
   preferredUsernameClaimField: "preferred_username"
   logoutEndpointPath: "end_session"
-  logoutRedirectUrlParameterName: "post_logout_redirect_url"
+  logoutRedirectUrlParameterName: "post_logout_redirect_uri"
   postLogoutRedirectUrl: ""
+  # Set to false to accept invalid TLS certificates from the OIDC Provider (debugging only!)
+  verifySsl: true
   loginUrl: "/oidc/authenticate"
   loginRedirectUrl: ""
   logoutRedirectUrl: "/"
