@@ -52,7 +52,8 @@ def post_logout(request):
         # Drop the Django auth keys and the OIDC tokens/state, keep the rest
         for key in (SESSION_KEY, BACKEND_SESSION_KEY, HASH_SESSION_KEY):
             request.session.pop(key, None)
-        for key in [k for k in request.session if k.startswith("oidc_")]:
+        # Note: SessionBase is not iterable so ".keys()" is required here
+        for key in [k for k in request.session.keys() if k.startswith("oidc_")]:  # noqa: SIM118
             del request.session[key]
         request.user = AnonymousUser()
 
