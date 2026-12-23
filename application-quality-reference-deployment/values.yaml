@@ -31,13 +31,13 @@ application-quality:
   api:
     image:
       repository: eoepca/eoepca-appquality-backend
-      tag: 2.1.1
+      tag: 2026-12-23a
 
   # Application Quality frontend
   web:
     image:
       repository: eoepca/eoepca-appquality-frontend
-      tag: 2.1.0
+      tag: 2026-12-23b
     publicUrl: "https://application-quality.develop.eoepca.org"
 
   persistence:
@@ -74,7 +74,7 @@ application-quality:
     realmBaseUrl: https://iam-auth.apx.develop.eoepca.org/realms/eoepca
     # clientId: application-quality-bb
     # clientSecret: ""
-    postLogoutRedirectUrl: https://application-quality.develop.eoepca.org/
+    postLogoutRedirectUrl: https://application-quality.develop.eoepca.org/oidc/post-logout/
     loginRedirectUrl: https://application-quality.develop.eoepca.org/
     rpRedirectUri: https://application-quality.develop.eoepca.org/
 
