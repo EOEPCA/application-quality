@@ -67,24 +67,20 @@
     </v-app-bar>
 
     <v-navigation-drawer :rail="rail">
-      <v-list v-if="rail">
-        <v-list-item
-          v-for="item in menuItems"
-          v-tooltip="item.title"
-          :key="item.title"
-          :to="item.path"
-          :prepend-icon="item.icon"
-          :title="item.title"
-        />
-      </v-list>
-      <v-list v-else>
-        <v-list-item
+      <v-list>
+        <!-- Tooltip on a wrapper: a disabled v-list-item ignores pointer events -->
+        <div
           v-for="item in menuItems"
           :key="item.title"
-          :to="item.path"
-          :prepend-icon="item.icon"
-          :title="item.title"
-        />
+          v-tooltip="menuItemTooltip(item)"
+        >
+          <v-list-item
+            :to="item.path"
+            :prepend-icon="item.icon"
+            :title="item.title"
+            :disabled="isMenuItemDisabled(item)"
+          />
+        </div>
       </v-list>
     </v-navigation-drawer>
     <v-main>
@@ -109,10 +105,10 @@ export default {
       menuItems: [
         { title: 'Home', path: '/', icon: 'mdi-home' },
         { title: 'Analysis Tools', path: '/tools', icon: 'mdi-tools' },
-        { title: 'Analysis Pipelines', path: '/pipelines', icon: 'mdi-pipe' },
-        { title: 'Pipelines Executions', path: '/executions', icon: 'mdi-monitor-eye' },
-        { title: 'Execution Reports', path: '/reports', icon: 'mdi-note-text-outline' },
-        { title: 'Pipelines Triggers', path: '/triggers', icon: 'mdi-animation-play-outline' },
+        { title: 'Analysis Pipelines', path: '/pipelines', icon: 'mdi-pipe', requiresAuth: true },
+        { title: 'Pipelines Executions', path: '/executions', icon: 'mdi-monitor-eye', requiresAuth: true },
+        { title: 'Execution Reports', path: '/reports', icon: 'mdi-note-text-outline', requiresAuth: true },
+        { title: 'Pipelines Triggers', path: '/triggers', icon: 'mdi-animation-play-outline', requiresAuth: true },
         { title: 'Settings & Tools', path: '/settings', icon: 'mdi-cog' },
       ],
       userDetails: null,
@@ -144,6 +140,20 @@ export default {
   },
 
   methods: {
+    isMenuItemDisabled(item) {
+      if (item.requiresAuth === true) {
+        return !this.authStore.isLoggedIn;
+      }
+      return false;
+    },
+    menuItemTooltip(item) {
+      const disabled = this.isMenuItemDisabled(item);
+      // Outside of rail mode the title is visible: only explain why an entry is disabled
+      return {
+        text: disabled ? 'Login to access this page' : item.title,
+        disabled: !this.rail && !disabled,
+      };
+    },
     toggleLogin() {
       console.log('Toggle Login. Is logged in:', this.isLoggedIn);
       if (this.authStore.isLoggedIn) {
