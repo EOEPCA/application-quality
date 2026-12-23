@@ -61,11 +61,30 @@
       / -->
     </v-card-title>
 
-    <v-alert v-if="pipelineStore.error" type="error" :text="pipelineStore.error" closable />
+    <!-- Exactly one of: spinner, error, info message or reports table -->
+    <v-progress-circular v-if="isLoading" indeterminate class="ma-4" />
+
+    <v-alert
+      v-else-if="pipelineStore.error"
+      type="error"
+      :text="pipelineStore.error"
+    />
+
+    <v-alert
+      v-else-if="!pipelineStore.selectedPipelineId"
+      type="info"
+      text="No pipeline selected"
+    />
+
+    <v-alert
+      v-else-if="!executionTimes.length"
+      type="info"
+      text="No executions found for the selected pipeline"
+    />
 
     <!-- eslint-disable vue/no-v-model-argument -->
     <v-data-table
-      v-if="pipelineStore.reports.length"
+      v-else
       v-model:items-per-page="itemsPerPage"
       v-model:sort-by="sortBy"
       :headers="headers"
@@ -183,14 +202,6 @@
       </template>
     </v-data-table>
 
-    <v-alert
-      v-else-if="!pipelineStore.loading"
-      type="info"
-      text="No analysis reports found"
-    />
-
-    <v-progress-circular v-else indeterminate class="ma-4" />
-
     <!-- Pipeline Report Dialog -->
     <v-dialog v-model="showDetails" max-width="1200px">
       <v-card v-if="selectedReport">
@@ -232,6 +243,7 @@ export default {
       showDetails: false,
       executionTimes: [],
       selectedReport: null,
+      initialized: false,
       itemsPerPage: 10,
       sortBy: [{ key: 'created_at', order: 'desc' }],
 
@@ -280,10 +292,28 @@ export default {
     return { settings, pipelineStore };
   },
 
-  mounted() {
-    this.refreshPipelines();
-    this.refreshPipelineExecutionTimes();
-    this.refreshReports();
+  computed: {
+    isLoading() {
+      return (
+        !this.initialized ||
+        this.pipelineStore.loadingPipelines ||
+        this.pipelineStore.loadingExecutions ||
+        this.pipelineStore.loadingReports
+      );
+    },
+  },
+
+  async mounted() {
+    // Run the requests one after the other.
+    // Each store action resets the error of the previous one.
+    try {
+      await this.refreshPipelines();
+      if (!this.pipelineStore.error) {
+        await this.refreshPipelineExecutionTimes();
+      }
+    } finally {
+      this.initialized = true;
+    }
   },
 
   methods: {
@@ -293,8 +323,12 @@ export default {
     },
     async refreshPipelineExecutionTimes() {
       console.info('Retrieving pipeline execution times');
+      this.executionTimes = [];
       if (this.pipelineStore.selectedPipelineId != undefined){
         await this.pipelineStore.fetchPipelineExecutionTimes(this.pipelineStore.selectedPipelineId);
+        if (this.pipelineStore.error) {
+          return;
+        }
         // Filter out the executions with no reports
         const executions = this.pipelineStore.executionTimes?.filter((execution) => {
           return (execution.job_reports_count != 0);
@@ -313,7 +347,7 @@ export default {
           if (execution == undefined) {
             this.pipelineStore.selectedExecutionId = this.executionTimes[0]?.id;
           }
-          this.refreshReports();
+          await this.refreshReports();
         }
       }
     },
